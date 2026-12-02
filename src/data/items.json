@@ -1,0 +1,6 @@
+{
+  "start": { "ladders": 15, "oil": 0, "dynamite": 0 },
+  "ladders": { "name": "Драбини ×5", "price": 10, "amount": 5, "text": "5 драбин у запас" },
+  "oil": { "name": "Пляшка олії", "price": 25, "seconds": 60, "text": "+60 с олії, клавіша Q" },
+  "dynamite": { "name": "Динаміт", "price": 40, "text": "Вибух 3×3, клавіша F" }
+}

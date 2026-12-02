@@ -1,0 +1,8 @@
+[
+  { "key": "coal", "name": "Вугілля", "price": 5, "from": 1, "to": 40, "veins": 30 },
+  { "key": "copper", "name": "Мідь", "price": 12, "from": 10, "to": 60, "veins": 24 },
+  { "key": "iron", "name": "Залізо", "price": 25, "from": 41, "to": 80, "veins": 22 },
+  { "key": "silver", "name": "Срібло", "price": 50, "from": 55, "to": 100, "veins": 18 },
+  { "key": "gold", "name": "Золото", "price": 100, "from": 81, "to": 119, "veins": 16 },
+  { "key": "crystal", "name": "Кристал", "price": 250, "from": 95, "to": 119, "veins": 9 }
+]

@@ -1,0 +1,62 @@
+[
+  {
+    "name": "Глиняний пласт",
+    "from": 1,
+    "to": 40,
+    "blocks": {
+      "dirt": 0.6,
+      "clay": 0.32,
+      "stone": 0.08
+    },
+    "caves": 0,
+    "tunnels": 6,
+    "bats": 0,
+    "gas": 0,
+    "lava": 0,
+    "dark": [
+      0.5,
+      0.7
+    ],
+    "ambient": "drip"
+  },
+  {
+    "name": "Печери",
+    "from": 41,
+    "to": 80,
+    "blocks": {
+      "clay": 0.3,
+      "stone": 0.45,
+      "hard": 0.25
+    },
+    "caves": 10,
+    "tunnels": 0,
+    "bats": 4,
+    "gas": 0.025,
+    "lava": 0,
+    "dark": [
+      0.7,
+      0.85
+    ],
+    "ambient": "cave"
+  },
+  {
+    "name": "Магмові глибини",
+    "from": 81,
+    "to": 119,
+    "blocks": {
+      "stone": 0.4,
+      "hard": 0.45,
+      "granite": 0.15
+    },
+    "caves": 8,
+    "tunnels": 0,
+    "bats": 4,
+    "gas": 0.02,
+    "lava": 0.3,
+    "dark": [
+      0.88,
+      0.95
+    ],
+    "ambient": "magma"
+  }
+]

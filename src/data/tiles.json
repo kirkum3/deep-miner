@@ -1,0 +1,8 @@
+{
+  "dirt": { "name": "Земля", "hardness": 1, "pick": 1 },
+  "clay": { "name": "Глина", "hardness": 2, "pick": 1 },
+  "stone": { "name": "Камінь", "hardness": 3, "pick": 1 },
+  "hard": { "name": "Твердий камінь", "hardness": 5, "pick": 2 },
+  "granite": { "name": "Граніт", "hardness": 8, "pick": 3 },
+  "heart": { "name": "Серце гори", "hardness": 1, "pick": 1 }
+}
