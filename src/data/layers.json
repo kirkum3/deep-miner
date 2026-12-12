@@ -17,7 +17,9 @@
       0.5,
       0.7
     ],
-    "ambient": "drip"
+    "ambient": "drip",
+    "wall": null,
+    "wallRows": 0
   },
   {
     "name": "Печери",
@@ -37,7 +39,9 @@
       0.7,
       0.85
     ],
-    "ambient": "cave"
+    "ambient": "cave",
+    "wall": "hard",
+    "wallRows": 3
   },
   {
     "name": "Магмові глибини",
@@ -57,6 +61,8 @@
       0.88,
       0.95
     ],
-    "ambient": "magma"
+    "ambient": "magma",
+    "wall": "granite",
+    "wallRows": 3
   }
 ]

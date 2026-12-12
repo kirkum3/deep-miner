@@ -55,7 +55,9 @@ export function generate(seed: number): GenResult {
       else if (depth > PLATE_DEPTH) t = T.AIR; // heart chamber
       else {
         const layer = LAYERS[layerAt(depth)];
-        t = pickBlock(rng, layer.blocks);
+        // solid wall on top of a layer: without the right pick you do not get in
+        if (layer.wall && depth < layer.from + layer.wallRows) t = BLOCK_IDS[layer.wall];
+        else t = pickBlock(rng, layer.blocks);
         if (depth >= 112 && rng.chance(0.5)) t = T.GRANITE;
       }
       tile[idx(x, y)] = t;
@@ -67,11 +69,12 @@ export function generate(seed: number): GenResult {
   LAYERS.forEach((layer) => {
     for (let c = 0; c < layer.caves; c++) {
       let x = rng.int(3, MAP_W - 4);
-      let y = rowOf(rng.int(layer.from + 2, layer.to - 3));
+      const top = layer.from + layer.wallRows;
+      let y = rowOf(rng.int(top + 2, layer.to - 3));
       const len = rng.int(25, 45);
       const cells: Array<{ x: number; y: number }> = [];
       for (let i = 0; i < len; i++) {
-        if (inner(x) && depthOf(y) > layer.from && depthOf(y) < layer.to) {
+        if (inner(x) && depthOf(y) > top && depthOf(y) < layer.to) {
           tile[idx(x, y)] = T.AIR;
           cells.push({ x, y });
         }
