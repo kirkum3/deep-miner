@@ -5,6 +5,7 @@ import { bus } from '../core/events';
 import { sfx } from '../core/audio';
 import { lampLevel, maxHp, packFull, pickLevel, run } from '../logic/state';
 import { T } from '../types';
+import { laddersToEscape } from '../logic/escape';
 import type { GameScene } from '../scenes/GameScene';
 
 export interface Controls {
@@ -33,6 +34,7 @@ export class Miner {
   private digAnim = 0;
   private noOilTimer = 0;
   private msgTimer = 0;
+  private digAllowed = true;
 
   constructor(game: GameScene, x: number, y: number) {
     this.game = game;
@@ -149,6 +151,8 @@ export class Miner {
       this.hurt(2, 0.015);
       return;
     }
+    const falls = !mine.isSolid(x, y + 1) && !mine.hasLadder(x, y) && !mine.hasLadder(x, y + 1);
+    if (falls && !this.canEscapeFrom(x, y)) return;
     this.moveTo(x, y, STEP_MS, this.steps % 2 ? FRAME.walkA : FRAME.walkB);
   }
 
@@ -174,6 +178,11 @@ export class Miner {
       this.digKey = k;
       this.hits = 0;
       this.digTimer = 0;
+      this.digAllowed = this.game.enemies.at(x, y) || !mine.isSolid(x, y) || this.canEscapeFrom(x, y, [k]);
+    }
+    if (!this.digAllowed) {
+      this.sprite.setFrame(FRAME.idle);
+      return;
     }
     this.digTimer -= dt;
     if (this.digTimer > 0) return;
@@ -210,6 +219,19 @@ export class Miner {
     }
     const frame = Math.min(2, Math.floor((this.hits / info.hardness) * 3));
     this.crack.setPosition(x * TILE, y * TILE).setFrame(frame).setVisible(true);
+  }
+
+  /** no digging or jumping into a place you cannot climb out of with the ladders you have */
+  private canEscapeFrom(x: number, y: number, air: number[] = []): boolean {
+    const mine = this.game.mine;
+    const need = laddersToEscape(mine, x, y, { air });
+    if (need <= run.items.ladders) return true;
+    // never block a move that does not make things worse, or you could get stuck for good
+    const now = laddersToEscape(mine, this.cx, this.cy);
+    if (need <= now) return true;
+    sfx(this.game, 'nope', { gap: 600 });
+    this.say(need === Infinity ? 'Звідти не вибратися' : `Не вистачить драбин, щоб вибратися: треба ${need}, є ${run.items.ladders}`);
+    return false;
   }
 
   private stopDig(): void {
