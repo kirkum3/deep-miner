@@ -35,8 +35,8 @@ export class HudScene extends Phaser.Scene {
     row('depth', 'i-depth', GAME_W - 170, 48);
     row('pack', 'i-pack', 20, 84);
     row('ladders', 'i-ladder', 20, 114);
-    row('oil', 'i-oil', 110, 114);
-    row('dyn', 'i-dyn', 190, 114);
+    row('oil', 'i-oil', 20, 144);
+    row('dyn', 'i-dyn', 100, 144);
 
     this.hint = label(this, GAME_W / 2, 500, '', 20, COLORS.gold).setOrigin(0.5);
     this.msg = label(this, GAME_W / 2, 440, '', 22).setOrigin(0.5).setAlpha(0);
@@ -81,12 +81,15 @@ export class HudScene extends Phaser.Scene {
     const n = packCount();
     set('pack', `${n}/${packSize()}`);
     this.texts.pack.setColor(n >= packSize() ? COLORS.red : COLORS.text);
-    set('ladders', String(run.items.ladders));
+    const need = game.need;
+    set('ladders', m && m.underground && need > 0 ? `${run.items.ladders} (треба ${need === Infinity ? '?' : need})` : String(run.items.ladders));
+    this.texts.ladders.setColor(need > run.items.ladders ? COLORS.red : need >= run.items.ladders - 2 && m?.underground ? COLORS.gold : COLORS.text);
     set('oil', String(run.items.oil));
     set('dyn', String(run.items.dynamite));
 
     let hint = '';
     if (game.nearShop) hint = 'E - крамниця Мирона';
+    else if (game.stuck) hint = 'Драбин не вистачає. R - покликати Мирона (руда пропаде)';
     else if (m && !m.underground && m.cx === 15) hint = 'S - копати вниз';
     if (this.hint.text !== hint) this.hint.setText(hint);
   }
