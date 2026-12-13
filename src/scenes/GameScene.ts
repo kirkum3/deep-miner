@@ -13,6 +13,7 @@ import { Hazards } from '../systems/Hazards';
 import { Dynamite } from '../systems/Dynamite';
 import { Lighting } from '../systems/Lighting';
 import { Fx } from '../systems/Fx';
+import { laddersToEscape } from '../logic/escape';
 import { T, type ResultsData } from '../types';
 
 type KeyName = 'left' | 'right' | 'up' | 'down' | 'a' | 'd' | 'w' | 's';
@@ -30,6 +31,10 @@ export class GameScene extends Phaser.Scene {
   private layer = -1;
   private packWarned = false;
   private clouds: Phaser.GameObjects.Image[] = [];
+  /** ladders needed to get out from where the miner is now */
+  need = 0;
+  private needTimer = 0;
+  private rescuing = false;
 
   constructor() {
     super('game');
@@ -37,6 +42,8 @@ export class GameScene extends Phaser.Scene {
 
   create(): void {
     this.won = false;
+    this.rescuing = false;
+    this.need = 0;
     this.layer = -1;
     this.packWarned = false;
     this.cameras.main.setBackgroundColor('#8fc4e8');
@@ -115,6 +122,7 @@ export class GameScene extends Phaser.Scene {
     kb.on('keydown-E', () => this.openShop());
     kb.on('keydown-ESC', () => this.openPause());
     kb.on('keydown-P', () => this.openPause());
+    kb.on('keydown-R', () => this.callMiron());
     kb.on('keydown-M', () => bus.emit('announce', toggleMute(this) ? 'Звук вимкнено' : 'Звук увімкнено'));
     if (import.meta.env.DEV) {
       kb.on('keydown-ONE', () => { run.coins += 100; run.earned += 100; });
@@ -185,6 +193,30 @@ export class GameScene extends Phaser.Scene {
     this.scene.launch('shop');
   }
 
+  get stuck(): boolean {
+    return this.miner.underground && this.need > run.items.ladders;
+  }
+
+  /** if a cave-in or a fall left you without a way out, Miron pulls you up. The ore is lost */
+  private callMiron(): void {
+    const m = this.miner;
+    if (m.dead || this.won || this.rescuing || !m.underground) return;
+    this.need = laddersToEscape(this.mine, m.cx, m.cy);
+    if (!this.stuck) {
+      m.say(`Вибирайся сам: треба ${this.need} драбин, є ${run.items.ladders}`);
+      return;
+    }
+    this.rescuing = true;
+    m.dead = true; // freeze the controls while the screen is dark
+    sfx(this, 'ladder');
+    this.cameras.main.fadeOut(500, 0, 0, 0);
+    this.time.delayedCall(600, () => bus.emit('announce', 'Мирон спустив мотузку. Руду довелося кинути', true));
+    this.time.delayedCall(2200, () => {
+      this.backToSurface();
+      this.rescuing = false;
+    });
+  }
+
   private openPause(): void {
     if (this.miner.dead || this.won) return;
     this.scene.pause();
@@ -201,6 +233,11 @@ export class GameScene extends Phaser.Scene {
     this.hazards.update(dt);
     this.dynamite.update(dt);
     this.lighting.update(time);
+    this.needTimer -= dt;
+    if (this.needTimer <= 0) {
+      this.needTimer = 200;
+      this.need = this.miner.underground ? laddersToEscape(this.mine, this.miner.cx, this.miner.cy) : 0;
+    }
     for (const c of this.clouds) {
       c.x += dt * 0.004;
       if (c.x > MAP_W * TILE + 20) c.x = -20;
@@ -299,22 +336,37 @@ export class GameScene extends Phaser.Scene {
     bus.emit('minerDied');
     this.cameras.main.fadeOut(600, 0, 0, 0);
     this.time.delayedCall(700, () => bus.emit('announce', 'Мирон витяг тебе нагору', true));
-    this.time.delayedCall(2600, () => {
-      run.pack = ORES.map(() => 0);
-      this.enemies.clear();
-      this.hazards.clear();
-      this.dynamite.clear();
-      this.miner.teleport(SPAWN.x, SPAWN.y);
-      this.miner.dead = false;
-      run.miner.x = SPAWN.x;
-      run.miner.y = SPAWN.y;
-      run.miner.hp = maxHp();
-      run.miner.oil = lampLevel().oil;
-      this.layer = -1;
-      setAmbient(this, 'wind');
-      this.save();
-      this.cameras.main.fadeIn(600);
-    });
+    this.time.delayedCall(2600, () => this.backToSurface());
+  }
+
+  /** after a death or a rescue: back to the shaft with empty pockets */
+  private backToSurface(): void {
+    run.pack = ORES.map(() => 0);
+    this.enemies.clear();
+    this.hazards.clear();
+    this.dynamite.clear();
+    const x = this.spawnX();
+    this.miner.teleport(x, SPAWN.y);
+    this.miner.dead = false;
+    run.miner.x = x;
+    run.miner.y = SPAWN.y;
+    run.miner.hp = maxHp();
+    run.miner.oil = lampLevel().oil;
+    this.layer = -1;
+    setAmbient(this, 'wind');
+    this.save();
+    this.cameras.main.fadeIn(600);
+  }
+
+  /** the spawn column may already be a hole, so stand next to it */
+  private spawnX(): number {
+    for (let d = 0; d < MAP_W; d++) {
+      for (const x of [SPAWN.x + d, SPAWN.x - d]) {
+        if (x < 1 || x > MAP_W - 2) continue;
+        if (this.mine.isSolid(x, SKY) || this.mine.hasLadder(x, SKY)) return x;
+      }
+    }
+    return SPAWN.x;
   }
 
   save(): void {
