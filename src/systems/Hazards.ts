@@ -109,6 +109,11 @@ export class Hazards {
         continue;
       }
       if (this.game.enemies.at(r.x, ny)) this.game.enemies.killInArea(r.x, ny, r.x, ny);
+      if (mine.hasLadder(r.x, ny)) {
+        // a ladder takes the hit and the stone breaks, so a shaft with ladders stays open
+        this.breakRock(r);
+        continue;
+      }
       if (mine.isLava(r.x, ny)) {
         // falls into lava and blocks it
         mine.set(r.x, ny, r.type);
