@@ -6,6 +6,12 @@ import { sfx } from '../core/audio';
 import { lampLevel, maxHp, packFull, pickLevel, run } from '../logic/state';
 import { T } from '../types';
 import { laddersToEscape } from '../logic/escape';
+
+/** can the current pick break this tile */
+export function canDig(t: number): boolean {
+  const info = tileInfo(t);
+  return !!info && t !== T.HEART && pickLevel().power >= info.pick;
+}
 import type { GameScene } from '../scenes/GameScene';
 
 export interface Controls {
@@ -224,10 +230,10 @@ export class Miner {
   /** no digging or jumping into a place you cannot climb out of with the ladders you have */
   private canEscapeFrom(x: number, y: number, air: number[] = []): boolean {
     const mine = this.game.mine;
-    const need = laddersToEscape(mine, x, y, { air });
+    const need = laddersToEscape(mine, x, y, { air, canDig });
     if (need <= run.items.ladders) return true;
     // never block a move that does not make things worse, or you could get stuck for good
-    const now = laddersToEscape(mine, this.cx, this.cy);
+    const now = laddersToEscape(mine, this.cx, this.cy, { canDig });
     if (need <= now) return true;
     sfx(this.game, 'nope', { gap: 600 });
     this.say(need === Infinity ? 'Звідти не вибратися' : `Не вистачить драбин, щоб вибратися: треба ${need}, є ${run.items.ladders}`);

@@ -6,7 +6,7 @@ import { setAmbient, sfx, toggleMute, type AmbientKey } from '../core/audio';
 import {
   deleteSave, lampLevel, maxHp, mironWants, packFull, run, saveGame, updateRecords,
 } from '../logic/state';
-import { Miner, type Controls } from '../actors/Miner';
+import { Miner, canDig, type Controls } from '../actors/Miner';
 import { Mine } from '../world/Mine';
 import { Enemies } from '../systems/Enemies';
 import { Hazards } from '../systems/Hazards';
@@ -201,7 +201,7 @@ export class GameScene extends Phaser.Scene {
   private callMiron(): void {
     const m = this.miner;
     if (m.dead || this.won || this.rescuing || !m.underground) return;
-    this.need = laddersToEscape(this.mine, m.cx, m.cy);
+    this.need = laddersToEscape(this.mine, m.cx, m.cy, { canDig });
     if (!this.stuck) {
       m.say(`Вибирайся сам: треба ${this.need} драбин, є ${run.items.ladders}`);
       return;
@@ -236,7 +236,7 @@ export class GameScene extends Phaser.Scene {
     this.needTimer -= dt;
     if (this.needTimer <= 0) {
       this.needTimer = 200;
-      this.need = this.miner.underground ? laddersToEscape(this.mine, this.miner.cx, this.miner.cy) : 0;
+      this.need = this.miner.underground ? laddersToEscape(this.mine, this.miner.cx, this.miner.cy, { canDig }) : 0;
     }
     for (const c of this.clouds) {
       c.x += dt * 0.004;
