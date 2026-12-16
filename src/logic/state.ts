@@ -67,10 +67,10 @@ const LINE_ORDER = ['first', 'death1', 'death2', 'lowoil', 'layer3', 'layer2', '
 /** one line for this shop visit. Every line is said once per game */
 export function mironLine(): string {
   const lines = STORY.miron as Record<string, string>;
-  const ready = LINE_ORDER.filter((id) => run.pending.includes(id));
-  run.pending = [];
-  const id = ready[0];
+  const id = LINE_ORDER.find((id) => run.pending.includes(id));
   if (id) {
+    // the rest waits for the next visit
+    run.pending = run.pending.filter((p) => p !== id);
     run.said.push(id);
     return lines[id];
   }
