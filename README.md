@@ -22,7 +22,7 @@ npm run build
 npm run preview
 ```
 
-`npm run typecheck` перевіряє типи TypeScript.
+`npm run typecheck` перевіряє типи TypeScript, `npm test` запускає unit-тести (Vitest, папка `tests/`).
 
 ## Керування
 
