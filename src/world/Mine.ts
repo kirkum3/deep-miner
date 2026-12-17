@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { DEPTH, MAP_H, MAP_W, SKY, TILE } from '../config';
+import { DEPTH, MAP_H, MAP_W, SKY, TILE, isSealed } from '../config';
 import { T, type Change } from '../types';
 import { generate, type GenResult } from './MapGen';
 
@@ -87,6 +87,16 @@ export class Mine {
     if (!this.inside(x, y)) return;
     this.ladder[this.idx(x, y)] = on ? 1 : 0;
     this.redraw(x, y);
+  }
+
+  /** fill holes in the turf row (old saves had them); only call it while the miner is on the surface */
+  sealTop(): void {
+    for (let x = 1; x < MAP_W - 1; x++) {
+      if (!isSealed(x, SKY) || this.isSolid(x, SKY)) continue;
+      this.tile[this.idx(x, SKY)] = T.DIRT;
+      this.ore[this.idx(x, SKY)] = -1;
+      this.setLadder(x, SKY, false);
+    }
   }
 
   /** hidden gas is used once */

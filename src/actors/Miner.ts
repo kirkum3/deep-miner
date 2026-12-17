@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { CLIMB_MS, DEPTH, FALL_MS, INVULN_MS, NO_OIL_HURT_MS, SAFE_FALL, SKY, STEP_MS, TILE, depthOf } from '../config';
+import { CLIMB_MS, DEPTH, FALL_MS, INVULN_MS, NO_OIL_HURT_MS, SAFE_FALL, SKY, STEP_MS, TILE, depthOf, isSealed } from '../config';
 import { tileInfo } from '../data';
 import { bus } from '../core/events';
 import { sfx } from '../core/audio';
@@ -7,8 +7,9 @@ import { lampLevel, maxHp, packFull, pickLevel, run } from '../logic/state';
 import { T } from '../types';
 import { laddersToEscape } from '../logic/escape';
 
-/** can the current pick break this tile */
-export function canDig(t: number): boolean {
+/** can the current pick break this tile (and is this cell allowed to be dug at all) */
+export function canDig(t: number, x = -1, y = -1): boolean {
+  if (isSealed(x, y)) return false;
   const info = tileInfo(t);
   return !!info && t !== T.HEART && pickLevel().power >= info.pick;
 }
@@ -184,7 +185,11 @@ export class Miner {
       this.digKey = k;
       this.hits = 0;
       this.digTimer = 0;
-      this.digAllowed = this.game.enemies.at(x, y) || !mine.isSolid(x, y) || this.canEscapeFrom(x, y, [k]);
+      if (isSealed(x, y)) {
+        this.digAllowed = false;
+        sfx(this.game, 'clink');
+        this.say('Дерн тут не прокопати. Вхід у шахту - під копром');
+      } else this.digAllowed = this.game.enemies.at(x, y) || !mine.isSolid(x, y) || this.canEscapeFrom(x, y, [k]);
     }
     if (!this.digAllowed) {
       this.sprite.setFrame(FRAME.idle);

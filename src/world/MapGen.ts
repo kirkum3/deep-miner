@@ -1,4 +1,4 @@
-import { MAP_H, MAP_W, PLATE_DEPTH, SKY, depthOf, rowOf } from '../config';
+import { MAP_H, MAP_W, PLATE_DEPTH, SKY, depthOf, isSealed, rowOf } from '../config';
 import { LAYERS, ORES, layerAt } from '../data';
 import { makeRng, type Rng } from '../logic/rng';
 import { T } from '../types';
@@ -130,6 +130,9 @@ export function generate(seed: number): GenResult {
       if (layer.gas > 0 && solid(x, y) && ore[k] < 0 && rng.chance(layer.gas)) gas[k] = 1;
     }
   }
+
+  // no ore in the turf: it can not be dug anyway
+  for (let x = 0; x < MAP_W; x++) if (isSealed(x, SKY)) ore[idx(x, SKY)] = -1;
 
   return { tile, ore, gas, tunnels, caves };
 }

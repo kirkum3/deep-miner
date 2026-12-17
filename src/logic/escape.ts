@@ -10,7 +10,7 @@ export interface Escape {
   /** pretend these cells are already dug out */
   air?: number[];
   /** blocks the miner can dig sideways on the way (he can not dig up) */
-  canDig?: (tile: number) => boolean;
+  canDig?: (tile: number, x: number, y: number) => boolean;
 }
 
 export function laddersToEscape(mine: Mine, sx: number, sy: number, opt: Escape = {}): number {
@@ -53,7 +53,7 @@ export function laddersToEscape(mine: Mine, sx: number, sy: number, opt: Escape 
       const nx = x + dx;
       if (nx < 0 || nx >= MAP_W || mine.isLava(nx, y)) continue;
       if (solid(nx, y)) {
-        if (!opt.canDig?.(mine.get(nx, y))) continue;
+        if (!opt.canDig?.(mine.get(nx, y), nx, y)) continue;
         push(nx, y, c, true); // dig it and stand there
         continue;
       }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAP_H, MAP_W, SKY } from '../src/config';
+import { MAP_H, MAP_W, SKY, SPAWN, isSealed } from '../src/config';
 import { laddersToEscape } from '../src/logic/escape';
 import { T } from '../src/types';
 import type { Mine } from '../src/world/Mine';
@@ -76,5 +76,11 @@ describe('ladders needed to get out', () => {
     for (let y = SKY; y < SKY + 4; y++) m2.dig(11, y);
     const need = laddersToEscape(m2.mine, 10, SKY + 7, { canDig: (t) => t === T.DIRT });
     expect(need).toBeLessThan(Infinity);
+  });
+
+  it('the turf row is sealed everywhere except the shaft under the headframe', () => {
+    for (let x = 1; x < MAP_W - 1; x++) expect(isSealed(x, SKY)).toBe(x !== SPAWN.x);
+    expect(isSealed(SPAWN.x + 1, SKY + 1)).toBe(false);
+    expect(isSealed(SPAWN.x + 1, SKY - 1)).toBe(false);
   });
 });

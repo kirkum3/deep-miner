@@ -32,5 +32,7 @@ export const DEPTH = {
   top: 120,
 };
 
+/** the top row (turf) can be dug only in the shaft column under the headframe */
+export const isSealed = (x: number, y: number) => y === SKY && x !== SPAWN.x;
 export const depthOf = (y: number) => Math.max(0, y - SKY + 1);
 export const rowOf = (depth: number) => depth + SKY - 1;

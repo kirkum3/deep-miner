@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { DEPTH, TILE } from '../config';
+import { DEPTH, TILE, isSealed } from '../config';
 import { sfx } from '../core/audio';
 import { bus } from '../core/events';
 import { T } from '../types';
@@ -62,7 +62,7 @@ export class Dynamite {
         const x = s.x + dx;
         const y = s.y + dy;
         const t = mine.get(x, y);
-        if (SAFE.includes(t) || t === T.AIR) continue;
+        if (SAFE.includes(t) || t === T.AIR || isSealed(x, y)) continue;
         mine.takeGas(x, y);
         mine.set(x, y, T.AIR);
         // ore from the blown blocks goes to the backpack, or stays lying

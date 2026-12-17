@@ -50,6 +50,7 @@ export class GameScene extends Phaser.Scene {
 
     this.drawBackground();
     this.mine = new Mine(this, run.seed, run.changes);
+    if (run.miner.y < SKY) this.mine.sealTop();
     this.drawSurface();
     this.fx = new Fx(this);
     this.miner = new Miner(this, run.miner.x, run.miner.y);
@@ -289,6 +290,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   reachedSurface(): void {
+    this.mine.sealTop();
     this.miner.heal();
     this.enemies.clear();
     this.hazards.clear();
@@ -345,6 +347,7 @@ export class GameScene extends Phaser.Scene {
     this.enemies.clear();
     this.hazards.clear();
     this.dynamite.clear();
+    this.mine.sealTop();
     const x = this.spawnX();
     this.miner.teleport(x, SPAWN.y);
     this.miner.dead = false;
